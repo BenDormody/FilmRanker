@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Film Ranker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --gold: #d4af37;
+        --deep-red: #8b0000;
+        --cream: #f5f5dc;
+        --charcoal: #1a1a1a;
+        --dark-blue: #0a0e27;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Crimson Text", serif;
+        background: linear-gradient(
+          135deg,
+          var(--dark-blue) 0%,
+          var(--charcoal) 100%
+        );
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--cream);
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.03) 2px,
+          rgba(0, 0, 0, 0.03) 4px
+        );
+        pointer-events: none;
+        opacity: 0.4;
+        z-index: 1;
+      }
+
+      .container {
+        max-width: 600px;
+        width: 100%;
+        position: relative;
+        z-index: 2;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 60px;
+        animation: fadeInDown 0.8s ease-out;
+      }
+
+      .title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(3rem, 8vw, 5rem);
+        letter-spacing: 0.15em;
+        color: var(--gold);
+        text-shadow:
+          2px 2px 0 var(--deep-red),
+          4px 4px 0 rgba(0, 0, 0, 0.3);
+        margin-bottom: 15px;
+        line-height: 1;
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        font-style: italic;
+        color: var(--cream);
+        opacity: 0.85;
+        letter-spacing: 0.05em;
+      }
+
+      .subtitle a {
+        color: var(--gold);
+        text-decoration: none;
+        border-bottom: 1px solid var(--gold);
+        transition: opacity 0.3s;
+      }
+
+      .subtitle a:hover {
+        opacity: 0.7;
+      }
+
+      .card {
+        background: rgba(26, 26, 26, 0.8);
+        backdrop-filter: blur(10px);
+        border: 2px solid var(--gold);
+        box-shadow:
+          0 0 30px rgba(212, 175, 55, 0.2),
+          inset 0 0 60px rgba(0, 0, 0, 0.3);
+        padding: 50px 40px;
+        position: relative;
+        animation: fadeInUp 0.8s ease-out 0.2s backwards;
+      }
+
+      .card::before,
+      .card::after {
+        content: "";
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        border: 3px solid var(--gold);
+      }
+
+      .card::before {
+        top: -2px;
+        left: -2px;
+        border-right: none;
+        border-bottom: none;
+      }
+
+      .card::after {
+        bottom: -2px;
+        right: -2px;
+        border-left: none;
+        border-top: none;
+      }
+
+      .input-group {
+        margin-bottom: 35px;
+        animation: fadeIn 0.8s ease-out 0.4s backwards;
+      }
+
+      label {
+        display: block;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.8rem;
+        letter-spacing: 0.1em;
+        color: var(--gold);
+        margin-bottom: 12px;
+        text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 16px 20px;
+        font-family: "Crimson Text", serif;
+        font-size: 1.1rem;
+        background: rgba(245, 245, 220, 0.95);
+        border: 2px solid var(--gold);
+        color: var(--charcoal);
+        transition: all 0.3s;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        background: var(--cream);
+        box-shadow:
+          0 0 0 3px rgba(212, 175, 55, 0.3),
+          inset 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      input[type="text"]::placeholder {
+        color: rgba(26, 26, 26, 0.5);
+        font-style: italic;
+      }
+
+      .button-container {
+        text-align: center;
+        animation: fadeIn 0.8s ease-out 0.6s backwards;
+      }
+
+      button {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.6rem;
+        letter-spacing: 0.15em;
+        padding: 18px 50px;
+        background: linear-gradient(135deg, var(--gold) 0%, #b8941e 100%);
+        color: var(--charcoal);
+        border: 3px solid var(--gold);
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow:
+          0 4px 15px rgba(212, 175, 55, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      button::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transition: left 0.5s;
+      }
+
+      button:hover::before {
+        left: 100%;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          0 6px 25px rgba(212, 175, 55, 0.6),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .comparison-container {
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      .comparison-container.active {
+        display: block;
+      }
+
+      .role-selection-container {
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      .role-selection-container.active {
+        display: block;
+      }
+
+      .role-subtitle {
+        text-align: center;
+        font-size: 1.1rem;
+        color: var(--cream);
+        opacity: 0.8;
+        margin-bottom: 30px;
+        font-style: italic;
+      }
+
+      .roles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .role-option {
+        background: rgba(245, 245, 220, 0.05);
+        border: 2px solid var(--gold);
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .role-option::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, var(--gold) 0%, transparent 100%);
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      .role-option:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+      }
+
+      .role-option:hover::before {
+        opacity: 0.1;
+      }
+
+      .role-name {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.5rem;
+        letter-spacing: 0.05em;
+        color: var(--gold);
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .role-count {
+        font-size: 1rem;
+        color: var(--cream);
+        opacity: 0.7;
+        position: relative;
+        z-index: 1;
+      }
+
+      .progress {
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 1.1rem;
+        color: var(--gold);
+        font-style: italic;
+      }
+
+      .films-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .film-option {
+        background: rgba(245, 245, 220, 0.05);
+        border: 2px solid var(--gold);
+        padding: 25px 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .film-option::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, var(--gold) 0%, transparent 100%);
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      .film-option:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+      }
+
+      .film-option:hover::before {
+        opacity: 0.1;
+      }
+
+      .film-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.5rem;
+        letter-spacing: 0.05em;
+        color: var(--gold);
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .film-year {
+        font-size: 1rem;
+        color: var(--cream);
+        opacity: 0.7;
+        position: relative;
+        z-index: 1;
+      }
+
+      .not-watched-button {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 0.9rem;
+        letter-spacing: 0.1em;
+        padding: 8px 16px;
+        background: var(--gold);
+        color: var(--charcoal);
+        border: 2px solid var(--gold);
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 15px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .not-watched-button:hover {
+        background: var(--cream);
+        transform: scale(1.05);
+      }
+
+      .not-watched-button:active {
+        transform: scale(0.95);
+      }
+
+      .results-container {
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      .results-container.active {
+        display: block;
+      }
+
+      .results-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 2.5rem;
+        letter-spacing: 0.1em;
+        color: var(--gold);
+        text-align: center;
+        margin-bottom: 30px;
+        text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+      }
+
+      .ranked-list {
+        list-style: none;
+      }
+
+      .ranked-item {
+        background: rgba(245, 245, 220, 0.05);
+        border-left: 4px solid var(--gold);
+        padding: 15px 20px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.3s;
+        animation: slideInLeft 0.5s ease-out backwards;
+      }
+
+      .ranked-item:hover {
+        background: rgba(245, 245, 220, 0.1);
+        padding-left: 25px;
+      }
+
+      .ranked-item:nth-child(n) {
+        animation-delay: calc(var(--i) * 0.05s);
+      }
+
+      .rank-number {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 2rem;
+        color: var(--gold);
+        min-width: 40px;
+      }
+
+      .rank-details {
+        flex: 1;
+      }
+
+      .rank-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--cream);
+        margin-bottom: 3px;
+      }
+
+      .rank-year {
+        font-size: 0.95rem;
+        color: var(--cream);
+        opacity: 0.6;
+      }
+
+      .restart-button {
+        margin-top: 30px;
+        width: 100%;
+      }
+
+      .error-message {
+        background: rgba(139, 0, 0, 0.2);
+        border: 2px solid var(--deep-red);
+        color: var(--cream);
+        padding: 15px;
+        margin-bottom: 20px;
+        text-align: center;
+        display: none;
+        animation: shake 0.5s;
+      }
+
+      .error-message.active {
+        display: block;
+      }
+
+      .loading {
+        text-align: center;
+        color: var(--gold);
+        font-style: italic;
+        font-size: 1.2rem;
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideInLeft {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1 class="title">Film Ranker</h1>
+        <p class="subtitle">
+          made by you, powered by
+          <a href="https://www.themoviedb.org/" target="_blank">TMDB</a>
+        </p>
+      </div>
+
+      <div class="card" id="inputCard">
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="input-group">
+          <label for="director">Name</label>
+          <input
+            type="text"
+            id="director"
+            placeholder="e.g. Christopher Nolan"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="button-container">
+          <button id="startButton">Start Ranking</button>
+        </div>
+      </div>
+
+      <div class="card role-selection-container" id="roleSelectionCard">
+        <h2 class="results-title">Select Role</h2>
+        <p class="role-subtitle">
+          This person has multiple credits. Which films do you want to rank?
+        </p>
+        <div class="roles-grid" id="rolesGrid"></div>
+      </div>
+
+      <div class="card comparison-container" id="comparisonCard">
+        <div class="progress" id="progressText"></div>
+
+        <div
+          id="debugRankings"
+          style="
+            display: none;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(245, 245, 220, 0.05);
+            border: 1px solid var(--gold);
+          "
+        >
+          <div
+            style="
+              font-family: &quot;Bebas Neue&quot;, sans-serif;
+              font-size: 1.3rem;
+              color: var(--gold);
+              margin-bottom: 15px;
+              text-align: center;
+            "
+          >
+            Current Rankings
+          </div>
+          <ol
+            id="debugList"
+            style="
+              list-style-position: inside;
+              color: var(--cream);
+              font-size: 1rem;
+            "
+          ></ol>
+        </div>
+
+        <div class="films-grid" id="filmsGrid"></div>
+      </div>
+
+      <div class="card results-container" id="resultsCard">
+        <h2 class="results-title">Your Rankings</h2>
+        <ol class="ranked-list" id="rankedList"></ol>
+        <div class="button-container">
+          <button class="restart-button" id="restartButton">
+            Rank Another Director
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // DEBUG MODE - Set to true to see rankings being built in real-time
+      const DEBUG_MODE = false;
+
+      // TMDB API - Free to use, requires API key
+      // To get your own key: https://www.themoviedb.org/settings/api
+      // For demo purposes, using a public key (replace with your own)
+      const TMDB_API_KEY = "c9019a0e1e7cb43e5248ad011a1c746f";
+      const TMDB_BASE = "https://api.themoviedb.org/3";
+
+      let films = [];
+      let rankings = [];
+      let currentFilmIndex = 1; // Start with second film (first is automatically ranked #1)
+      let searchLow = 0;
+      let searchHigh = 0;
+      let totalComparisons = 0;
+      let estimatedComparisons = 0;
+      let currentPersonId = null;
+      let availableRoles = {};
+
+      const elements = {
+        director: document.getElementById("director"),
+        startButton: document.getElementById("startButton"),
+        inputCard: document.getElementById("inputCard"),
+        roleSelectionCard: document.getElementById("roleSelectionCard"),
+        rolesGrid: document.getElementById("rolesGrid"),
+        comparisonCard: document.getElementById("comparisonCard"),
+        resultsCard: document.getElementById("resultsCard"),
+        errorMessage: document.getElementById("errorMessage"),
+        progressText: document.getElementById("progressText"),
+        filmsGrid: document.getElementById("filmsGrid"),
+        rankedList: document.getElementById("rankedList"),
+        restartButton: document.getElementById("restartButton"),
+        debugRankings: document.getElementById("debugRankings"),
+        debugList: document.getElementById("debugList"),
+      };
+
+      // Enter key support
+      elements.director.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          elements.startButton.click();
+        }
+      });
+
+      elements.startButton.addEventListener("click", async () => {
+        const personName = elements.director.value.trim();
+
+        if (!personName) {
+          showError("Please enter a name");
+          return;
+        }
+
+        if (TMDB_API_KEY === "YOUR_API_KEY_HERE") {
+          showError(
+            "Please add your TMDB API key to the code. Get one free at themoviedb.org/settings/api",
+          );
+          return;
+        }
+
+        hideError();
+        elements.startButton.disabled = true;
+        elements.startButton.textContent = "Searching...";
+
+        try {
+          await searchPersonAndShowRoles(personName);
+        } catch (error) {
+          showError(error.message);
+          elements.startButton.disabled = false;
+          elements.startButton.textContent = "Start Ranking";
+        }
+      });
+
+      async function searchPersonAndShowRoles(personName) {
+        try {
+          // Step 1: Search for the person by name
+          const searchUrl = `${TMDB_BASE}/search/person?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(personName)}`;
+          const searchResponse = await fetch(searchUrl);
+
+          if (!searchResponse.ok) {
+            throw new Error(
+              "Failed to search. Please check your internet connection.",
+            );
+          }
+
+          const searchData = await searchResponse.json();
+
+          if (!searchData.results || searchData.results.length === 0) {
+            throw new Error("Person not found. Please try a different name.");
+          }
+
+          // Get the first result (most relevant)
+          currentPersonId = searchData.results[0].id;
+
+          // Step 2: Get the person's movie credits
+          const creditsUrl = `${TMDB_BASE}/person/${currentPersonId}/movie_credits?api_key=${TMDB_API_KEY}`;
+          const creditsResponse = await fetch(creditsUrl);
+
+          if (!creditsResponse.ok) {
+            throw new Error("Failed to fetch credits.");
+          }
+
+          const creditsData = await creditsResponse.json();
+
+          // Step 3: Categorize films by role
+          availableRoles = {};
+
+          // Count acting roles
+          if (creditsData.cast && creditsData.cast.length > 0) {
+            const actingFilms = creditsData.cast.filter(
+              (credit) => credit.release_date,
+            );
+            if (actingFilms.length > 0) {
+              availableRoles["Actor"] = actingFilms;
+            }
+          }
+
+          // Count crew roles (Director, Producer, Writer, etc.)
+          if (creditsData.crew && creditsData.crew.length > 0) {
+            const roleGroups = {};
+
+            creditsData.crew.forEach((credit) => {
+              if (!credit.release_date) return;
+
+              const job = credit.job;
+              if (!roleGroups[job]) {
+                roleGroups[job] = [];
+              }
+              roleGroups[job].push(credit);
+            });
+
+            // Only include roles with at least 2 films
+            Object.keys(roleGroups).forEach((job) => {
+              if (roleGroups[job].length >= 2) {
+                availableRoles[job] = roleGroups[job];
+              }
+            });
+          }
+
+          if (Object.keys(availableRoles).length === 0) {
+            throw new Error("No sufficient credits found for this person.");
+          }
+
+          // If only one role, skip selection
+          if (Object.keys(availableRoles).length === 1) {
+            const onlyRole = Object.keys(availableRoles)[0];
+            await loadFilmsForRole(onlyRole);
+          } else {
+            showRoleSelection();
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          throw error;
+        }
+      }
+
+      function showRoleSelection() {
+        elements.inputCard.style.display = "none";
+        elements.roleSelectionCard.classList.add("active");
+
+        // Sort roles by count (most films first)
+        const sortedRoles = Object.entries(availableRoles).sort(
+          (a, b) => b[1].length - a[1].length,
+        );
+
+        elements.rolesGrid.innerHTML = sortedRoles
+          .map(
+            ([role, credits]) => `
+                <div class="role-option" data-role="${role}">
+                    <div class="role-name">${role}</div>
+                    <div class="role-count">${credits.length} film${credits.length !== 1 ? "s" : ""}</div>
+                </div>
+            `,
+          )
+          .join("");
+
+        document.querySelectorAll(".role-option").forEach((option) => {
+          option.addEventListener("click", async () => {
+            const role = option.dataset.role;
+            elements.roleSelectionCard.classList.remove("active");
+            elements.startButton.textContent = "Loading...";
+            try {
+              await loadFilmsForRole(role);
+            } catch (error) {
+              showError(error.message);
+              elements.roleSelectionCard.classList.add("active");
+            }
+          });
+        });
+      }
+
+      async function loadFilmsForRole(role) {
+        try {
+          const credits = availableRoles[role];
+
+          // Format and deduplicate films
+          const filmMap = new Map();
+          credits.forEach((credit) => {
+            const title = credit.title || credit.original_title;
+            const year = credit.release_date
+              ? credit.release_date.split("-")[0]
+              : "N/A";
+
+            // Check if we already have this title with a different year
+            let existingEntry = null;
+            for (const [key, value] of filmMap.entries()) {
+              if (value.title === title) {
+                existingEntry = { key, value };
+                break;
+              }
+            }
+
+            if (existingEntry) {
+              // Combine years if they're different
+              const existingYear = existingEntry.value.year;
+              if (existingYear !== year && year !== "N/A") {
+                const combinedYear = `${existingYear}/${year}`;
+                filmMap.delete(existingEntry.key);
+                filmMap.set(`${title}-${combinedYear}`, {
+                  title: title,
+                  year: combinedYear,
+                  id: credit.id,
+                });
+              }
+            } else {
+              // New unique film
+              const key = `${title}-${year}`;
+              filmMap.set(key, {
+                title: title,
+                year: year,
+                id: credit.id,
+              });
+            }
+          });
+
+          films = Array.from(filmMap.values());
+
+          // Sort by year (most recent first) - for combined years, use the first one
+          films.sort((a, b) => {
+            const yearA = a.year === "N/A" ? 0 : parseInt(a.year.split("/")[0]);
+            const yearB = b.year === "N/A" ? 0 : parseInt(b.year.split("/")[0]);
+            return yearB - yearA;
+          });
+
+          if (films.length < 2) {
+            throw new Error("Not enough films to rank (need at least 2).");
+          }
+
+          startComparison();
+        } catch (error) {
+          console.error("Error:", error);
+          throw error;
+        }
+      }
+
+      function startComparison() {
+        // Initialize rankings with first film
+        rankings = [films[0]];
+        currentFilmIndex = 1;
+        totalComparisons = 0;
+
+        // Initialize search bounds for the first film to insert
+        searchLow = 0;
+        searchHigh = 0; // Only one film in rankings initially
+
+        // Estimate total comparisons using binary insertion sort
+        // Average case: n * log2(n) comparisons
+        estimatedComparisons = Math.ceil(
+          films.length * Math.log2(films.length),
+        );
+
+        elements.inputCard.style.display = "none";
+        elements.roleSelectionCard.classList.remove("active");
+        elements.comparisonCard.classList.add("active");
+
+        // Initialize debug display
+        updateDebugDisplay();
+
+        showNextComparison();
+      }
+
+      function updateDebugDisplay() {
+        if (!DEBUG_MODE) {
+          elements.debugRankings.style.display = "none";
+          return;
+        }
+
+        elements.debugRankings.style.display = "block";
+        elements.debugList.innerHTML = rankings
+          .map((film, index) => `<li>${film.title} (${film.year})</li>`)
+          .join("");
+      }
+
+      function showNextComparison() {
+        if (currentFilmIndex >= films.length) {
+          showResults();
+          return;
+        }
+
+        const currentFilm = films[currentFilmIndex];
+
+        // If we've narrowed it down to the exact position
+        if (searchLow > searchHigh) {
+          // Insert the film at the correct position
+          rankings.splice(searchLow, 0, currentFilm);
+
+          // Update debug display
+          updateDebugDisplay();
+
+          // Move to next film and reset search bounds
+          currentFilmIndex++;
+          searchLow = 0;
+          searchHigh = rankings.length - 1;
+
+          showNextComparison();
+          return;
+        }
+
+        // Binary search: compare with middle element
+        const mid = Math.floor((searchLow + searchHigh) / 2);
+        const compareFilm = rankings[mid];
+
+        // Update progress text based on debug mode
+        if (DEBUG_MODE) {
+          elements.progressText.textContent = `Film ${currentFilmIndex + 1} of ${films.length} • Comparison ${totalComparisons + 1} of ~${estimatedComparisons}`;
+        } else {
+          elements.progressText.textContent = `Film ${currentFilmIndex + 1} of ${films.length}`;
+        }
+
+        elements.filmsGrid.innerHTML = `
+          <div class="film-option" data-choice="current">
+            <div class="film-title">${currentFilm.title}</div>
+            <div class="film-year">${currentFilm.year}</div>
+            <button class="not-watched-button" data-skip="current">Haven't Watched</button>
+          </div>
+          <div class="film-option" data-choice="ranked">
+            <div class="film-title">${compareFilm.title}</div>
+            <div class="film-year">${compareFilm.year}</div>
+            <button class="not-watched-button" data-skip="ranked">Haven't Watched</button>
+          </div>
+        `;
+
+        // Add click handlers for film selection
+        document.querySelectorAll(".film-option").forEach((option) => {
+          option.addEventListener("click", (e) => {
+            // Don't trigger if clicking the button
+            if (e.target.classList.contains("not-watched-button")) {
+              return;
+            }
+            handleComparison(option.dataset.choice);
+          });
+        });
+
+        // Add click handlers for "Haven't Watched" buttons
+        document.querySelectorAll(".not-watched-button").forEach((button) => {
+          button.addEventListener("click", (e) => {
+            e.stopPropagation(); // Prevent film-option click
+            handleNotWatched(button.dataset.skip);
+          });
+        });
+      }
+
+      function handleComparison(choice) {
+        totalComparisons++;
+
+        const mid = Math.floor((searchLow + searchHigh) / 2);
+
+        if (choice === "current") {
+          // Current film is better, so it should be ranked higher (earlier in list)
+          searchHigh = mid - 1;
+        } else {
+          // Ranked film is better, so current film should be ranked lower (later in list)
+          searchLow = mid + 1;
+        }
+
+        updateDebugDisplay();
+        showNextComparison();
+      }
+
+      function showResults() {
+        elements.comparisonCard.classList.remove("active");
+        elements.resultsCard.classList.add("active");
+
+        elements.rankedList.innerHTML = rankings
+          .map(
+            (film, index) => `
+                <li class="ranked-item" style="--i: ${index}">
+                    <div class="rank-number">#${index + 1}</div>
+                    <div class="rank-details">
+                        <div class="rank-title">${film.title}</div>
+                        <div class="rank-year">${film.year}</div>
+                    </div>
+                </li>
+            `,
+          )
+          .join("");
+      }
+
+      elements.restartButton.addEventListener("click", () => {
+        films = [];
+        rankings = [];
+        currentFilmIndex = 1;
+        searchLow = 0;
+        searchHigh = 0;
+        totalComparisons = 0;
+        estimatedComparisons = 0;
+        currentPersonId = null;
+        availableRoles = {};
+
+        elements.director.value = "";
+        elements.startButton.disabled = false;
+        elements.startButton.textContent = "Start Ranking";
+
+        elements.resultsCard.classList.remove("active");
+        elements.roleSelectionCard.classList.remove("active");
+        elements.inputCard.style.display = "block";
+
+        hideError();
+      });
+
+      function handleNotWatched(whichFilm) {
+        if (currentFilmIndex >= films.length) {
+          return;
+        }
+
+        const mid = Math.floor((searchLow + searchHigh) / 2);
+
+        if (whichFilm === "current") {
+          // Remove the current film being inserted
+          films.splice(currentFilmIndex, 1);
+
+          // Reset search bounds for next film (don't increment index since we removed current)
+          searchLow = 0;
+          searchHigh = rankings.length - 1;
+        } else {
+          // Remove the ranked film we're comparing against
+          rankings.splice(mid, 1);
+
+          // Adjust search bounds since we removed an element
+          if (rankings.length === 0) {
+            // If we removed the last ranked film, current film becomes first
+            rankings = [films[currentFilmIndex]];
+            currentFilmIndex++;
+            searchLow = 0;
+            searchHigh = rankings.length - 1;
+          } else {
+            // Recalculate bounds after removal
+            searchHigh = rankings.length - 1;
+            if (searchLow > searchHigh) {
+              searchLow = searchHigh;
+            }
+          }
+        }
+
+        // Update debug display
+        updateDebugDisplay();
+
+        // If we've run out of films, show results
+        if (currentFilmIndex >= films.length) {
+          showResults();
+        } else {
+          showNextComparison();
+        }
+      }
+
+      function showError(message) {
+        elements.errorMessage.textContent = message;
+        elements.errorMessage.classList.add("active");
+      }
+
+      function hideError() {
+        elements.errorMessage.classList.remove("active");
+      }
+    </script>
+  </body>
+</html>
